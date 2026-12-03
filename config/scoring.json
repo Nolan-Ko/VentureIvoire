@@ -1,0 +1,35 @@
+{
+  "_comment": "Poids du score préliminaire (somme = 100), seuils de verdict, taux de change indicatifs et mots-clés de secteur. Modifiez librement.",
+  "weights": {
+    "funding": 30,
+    "evidence": 25,
+    "attention": 20,
+    "investors": 15,
+    "recency": 10
+  },
+  "thresholds": {
+    "priority": 70,
+    "watch": 50
+  },
+  "funding_full_points_usd": 20000000,
+  "rates_to_usd": {
+    "USD": 1.0,
+    "EUR": 1.1,
+    "GBP": 1.3,
+    "CAD": 0.73,
+    "XOF": 0.001677
+  },
+  "rates_note": "Taux fixes et indicatifs, uniquement pour comparer des ordres de grandeur ; le franc CFA suit la parité officielle de 655,957 FCFA pour 1 euro. Mettez les autres taux à jour dans config/scoring.json.",
+  "sectors": {
+    "Fintech": ["fintech", "payment", "payments", "lending", "banking", "neobank", "mobile money", "insurtech", "paiement", "paiements", "crédit"],
+    "Santé": ["health", "healthtech", "medical", "medtech", "biotech", "clinic", "pharma", "telemedicine", "santé"],
+    "IA & logiciel": ["ai", "artificial intelligence", "saas", "software", "machine learning", "llm", "api", "developer", "logiciel", "intelligence artificielle"],
+    "Climat & énergie": ["climate", "energy", "solar", "cleantech", "carbon", "battery", "renewable", "énergie", "solaire"],
+    "Agritech & alimentation": ["agritech", "agri", "farm", "farmers", "agriculture", "food", "foodtech", "agricole", "alimentation"],
+    "Commerce & logistique": ["e-commerce", "ecommerce", "marketplace", "logistics", "delivery", "supply chain", "retail", "logistique", "livraison"],
+    "Éducation": ["edtech", "education", "learning", "learn", "school", "flashcards", "exam", "students", "student", "tutor", "course", "courses", "éducation", "école", "étudiants", "cours"],
+    "Mobilité": ["mobility", "ev", "electric vehicle", "ride-hailing", "transport", "mobilité"],
+    "Immobilier": ["proptech", "real estate", "housing", "immobilier"],
+    "Crypto & Web3": ["crypto", "blockchain", "web3", "bitcoin", "stablecoin"]
+  }
+}

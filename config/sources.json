@@ -1,0 +1,66 @@
+{
+  "_comment": "Mettez 'enabled' à false pour désactiver une source. Lancez `python -m ventureivoire check-sources` pour tester chaque adresse avant de vous y fier. 'evidence' décrit la nature de la source : reported (presse), company-announced (communiqué de l'entreprise), regulatory (dépôt officiel).",
+  "sources": [
+    {
+      "key": "hackernews",
+      "name": "Hacker News (Show HN / Launch HN)",
+      "type": "hackernews",
+      "group": "communauté",
+      "enabled": true,
+      "evidence": "reported",
+      "url": "https://hn.algolia.com/api/v1/search_by_date",
+      "queries": ["Show HN", "Launch HN"],
+      "notes": "API publique gratuite, sans clé. Seuls les titres, liens et points sont conservés."
+    },
+    {
+      "key": "techcrunch_funding",
+      "name": "TechCrunch : Funding",
+      "type": "rss",
+      "group": "levées",
+      "enabled": true,
+      "evidence": "reported",
+      "url": "https://techcrunch.com/tag/funding/feed/",
+      "notes": "Flux RSS public. Titres, liens et courts résumés uniquement."
+    },
+    {
+      "key": "techcrunch_venture",
+      "name": "TechCrunch : Venture",
+      "type": "rss",
+      "group": "levées",
+      "enabled": true,
+      "evidence": "reported",
+      "url": "https://techcrunch.com/category/venture/feed/",
+      "notes": "Flux RSS public."
+    },
+    {
+      "key": "techpoint_africa",
+      "name": "Techpoint Africa",
+      "type": "rss",
+      "group": "Afrique",
+      "enabled": true,
+      "evidence": "reported",
+      "url": "https://techpoint.africa/feed/",
+      "notes": "Adresse à vérifier avec check-sources avant usage régulier."
+    },
+    {
+      "key": "disrupt_africa",
+      "name": "Disrupt Africa",
+      "type": "rss",
+      "group": "Afrique",
+      "enabled": true,
+      "evidence": "reported",
+      "url": "https://disrupt-africa.com/feed/",
+      "notes": "Adresse à vérifier avec check-sources avant usage régulier."
+    },
+    {
+      "key": "eu_startups",
+      "name": "EU-Startups",
+      "type": "rss",
+      "group": "Europe",
+      "enabled": true,
+      "evidence": "reported",
+      "url": "https://www.eu-startups.com/feed/",
+      "notes": "Adresse à vérifier avec check-sources avant usage régulier."
+    }
+  ]
+}
