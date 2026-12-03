@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- DONNÉES DE DÉMONSTRATION : entreprises et articles fictifs, utilisés uniquement par `python -m ventureivoire demo`. -->
+<rss version="2.0">
+  <channel>
+    <title>Démo : actualité startups Afrique</title>
+    <item>
+      <title>Kora Pay lands $4.5 million seed round to expand across West Africa</title>
+      <link>https://demo2.example/afrique/kora-pay</link>
+      <description>Deuxième source pour la même levée fictive.</description>
+      <pubDate>{{DAYS_AGO:3}}</pubDate>
+    </item>
+    <item>
+      <title>Medilink Afrique raises €1.5M to roll out telemedicine in Côte d'Ivoire</title>
+      <link>https://demo2.example/afrique/medilink</link>
+      <description>Santé numérique : levée confirmée par un deuxième média fictif.</description>
+      <pubDate>{{DAYS_AGO:20}}</pubDate>
+    </item>
+    <item>
+      <title>Sahel Fresh raises 300 000 000 FCFA to digitise market logistics</title>
+      <link>https://demo2.example/afrique/sahel-fresh</link>
+      <description>Commerce et logistique fictifs ; montant en francs CFA.</description>
+      <pubDate>{{DAYS_AGO:12}}</pubDate>
+    </item>
+  </channel>
+</rss>

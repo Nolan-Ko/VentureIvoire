@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- DONNÉES DE DÉMONSTRATION : entreprises et articles fictifs, utilisés uniquement par `python -m ventureivoire demo`. -->
+<rss version="2.0">
+  <channel>
+    <title>Démo : levées de fonds</title>
+    <item>
+      <title>Kora Pay raises $4.5M seed round led by Atlas Ventures and Baobab Capital</title>
+      <link>https://demo.example/levees/kora-pay-seed</link>
+      <description>&lt;p&gt;La fintech de paiement mobile fictive Kora Pay annonce un tour d'amorçage pour ses paiements marchands.&lt;/p&gt;</description>
+      <pubDate>{{DAYS_AGO:4}}</pubDate>
+    </item>
+    <item>
+      <title>Nimbus Agro secures €2 million to bring cold storage to smallholder farmers</title>
+      <link>https://demo.example/levees/nimbus-agro</link>
+      <description>Agritech fictive : chaîne du froid solaire pour les agriculteurs.</description>
+      <pubDate>{{DAYS_AGO:9}}</pubDate>
+    </item>
+    <item>
+      <title>Solara Grid raises $12M Series A to expand solar mini-grids</title>
+      <link>https://demo.example/levees/solara-grid-series-a</link>
+      <description>Énergie solaire hors réseau. Tour mené par Helios Partners avec la participation de Sahel Climate Fund et Atlas Ventures.</description>
+      <pubDate>{{DAYS_AGO:2}}</pubDate>
+    </item>
+    <item>
+      <title>Medilink Afrique lève 1,5 million d'euros pour sa plateforme de téléconsultation</title>
+      <link>https://demo.example/levees/medilink-afrique</link>
+      <description>Santé numérique fictive : téléconsultation et dossier patient.</description>
+      <pubDate>{{DAYS_AGO:21}}</pubDate>
+    </item>
+    <item>
+      <title>Hexa Mobility raises Series B</title>
+      <link>https://demo.example/levees/hexa-mobility</link>
+      <description>Le montant n'a pas été communiqué.</description>
+      <pubDate>{{DAYS_AGO:60}}</pubDate>
+    </item>
+    <item>
+      <title>Why founders are rethinking their pricing pages</title>
+      <link>https://demo.example/analyses/pricing</link>
+      <description>Un article d'analyse sans annonce de levée.</description>
+      <pubDate>{{DAYS_AGO:5}}</pubDate>
+    </item>
+    <item>
+      <title>Will venture funding recover next year?</title>
+      <link>https://demo.example/analyses/recovery</link>
+      <description>Une question, pas une annonce.</description>
+      <pubDate>{{DAYS_AGO:6}}</pubDate>
+    </item>
+  </channel>
+</rss>
