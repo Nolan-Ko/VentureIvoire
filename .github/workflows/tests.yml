@@ -1,0 +1,32 @@
+# Lance les tests à chaque proposition de modification (pull request) et à chaque envoi sur une autre branche que main.
+name: Tests
+
+on:
+  pull_request:
+  push:
+    branches-ignore: [main]
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+      - name: Tests du moteur (Python)
+        run: python -m unittest discover -s tests -t . -v
+      - name: Tests du site (JavaScript)
+        run: node --test "tests/*.test.mjs"
+      - name: Essai de bout en bout en mode démonstration
+        run: |
+          python -m ventureivoire demo
+          python -m ventureivoire build
