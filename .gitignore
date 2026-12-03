@@ -1,0 +1,14 @@
+__pycache__/
+*.pyc
+data/*.db
+data/*.db-wal
+data/*.db-shm
+dist/
+.venv/
+node_modules/
+
+# Fichiers générés par le moteur (le workflow les recrée à chaque exécution)
+site/data/startups.json
+site/data/status.json
+site/data/duplicates.json
+site/data/news.json
