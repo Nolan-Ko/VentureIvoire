@@ -1,0 +1,101 @@
+# Chaque jour : collecter les sources, mettre à jour la base, construire le site et le publier sur GitHub Pages.
+# Gratuit sur un dépôt public. Rien ne tourne sur votre ordinateur.
+#
+# Réglage unique (dépôt GitHub > Settings) :
+#   1. Pages > Build and deployment > Source : « GitHub Actions ».
+#   2. Facultatif mais recommandé : Settings > Secrets and variables > Actions > Variables > New repository variable
+#      Nom : VIV_USER_AGENT   Valeur : VentureIvoire/1.0 (votre nom, contact@exemple.org)
+#      Les sites interrogés peuvent ainsi vous joindre. Sans cette variable, un nom générique est utilisé.
+#
+# La base SQLite est conservée entre deux exécutions sur la branche `ventureivoire-data` (un seul commit, remplacé chaque jour).
+name: Collecte quotidienne et publication
+
+on:
+  schedule:
+    - cron: "17 7 * * *"      # tous les jours à 07 h 17 UTC
+  workflow_dispatch:           # bouton « Run workflow » sur GitHub
+  push:
+    branches: [main]
+    paths: ["site/**", "ventureivoire/**", "config/**", ".github/workflows/site.yml"]
+
+concurrency:
+  group: site
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    env:
+      # Seuls la planification et le bouton manuel collectent ; un simple changement de code republie sans collecter.
+      COLLECT: ${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' }}
+      VIV_USER_AGENT: ${{ vars.VIV_USER_AGENT || 'VentureIvoire/1.0 (projet personnel)' }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Tests
+        run: python -m unittest discover -s tests -t . -v
+
+      - name: Restaurer la base de la veille
+        run: |
+          mkdir -p data
+          if git fetch --depth 1 origin ventureivoire-data; then
+            git show FETCH_HEAD:ventureivoire.db > data/ventureivoire.db && echo "Base restaurée"
+          else
+            echo "Pas de base enregistrée (premier lancement)"
+          fi
+
+      - name: Vérifier les sources (information dans le journal, n'arrête rien)
+        if: env.COLLECT == 'true'
+        run: python -m ventureivoire check-sources || true
+
+      - name: Collecter les sources
+        if: env.COLLECT == 'true'
+        run: python -m ventureivoire run
+
+      - name: Réécrire les fichiers du site sans collecter
+        if: env.COLLECT != 'true'
+        run: python -m ventureivoire export
+
+      - name: Enregistrer la base pour demain
+        if: env.COLLECT == 'true'
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          python -c "import sqlite3; c=sqlite3.connect('data/ventureivoire.db'); c.execute('PRAGMA wal_checkpoint(TRUNCATE)'); c.close()"
+          state="$RUNNER_TEMP/state"; mkdir -p "$state"
+          cp data/ventureivoire.db "$state/"
+          cd "$state"
+          git init -q -b ventureivoire-data
+          git add -A
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -q -m "Base du $(date -u +%F)"
+          git push -q -f "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" ventureivoire-data
+
+      - name: Construire le site
+        run: python -m ventureivoire build
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: update
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
