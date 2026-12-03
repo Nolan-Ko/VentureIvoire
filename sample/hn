@@ -1,0 +1,47 @@
+{
+  "_comment": "DONNÉES DE DÉMONSTRATION : projets fictifs, utilisés uniquement par `python -m ventureivoire demo`.",
+  "hits": [
+    {
+      "title": "Launch HN: Nimbus Agro (YC S26) – cold storage for smallholder farmers",
+      "url": "https://nimbusagro.example/",
+      "objectID": "9000001",
+      "points": 85,
+      "created_at": "{{DAYS_AGO:10}}"
+    },
+    {
+      "title": "Show HN: Solara Grid Technologies – open dashboard for solar mini-grids",
+      "url": "https://solaragrid.example/",
+      "objectID": "9000002",
+      "points": 210,
+      "created_at": "{{DAYS_AGO:8}}"
+    },
+    {
+      "title": "Show HN: Lumio Learn – flashcards that adapt to your exam date",
+      "url": "https://www.lumiolearn.example/",
+      "objectID": "9000003",
+      "points": 120,
+      "created_at": "{{DAYS_AGO:7}}"
+    },
+    {
+      "title": "Show HN: Lumio – spaced repetition for medical students",
+      "url": "https://lumiolearn.example/med",
+      "objectID": "9000004",
+      "points": 35,
+      "created_at": "{{DAYS_AGO:1}}"
+    },
+    {
+      "title": "Show HN: I built a tiny RSS reader",
+      "url": "https://github.com/demo-user/tiny-rss",
+      "objectID": "9000005",
+      "points": 12,
+      "created_at": "{{DAYS_AGO:2}}"
+    },
+    {
+      "title": "Ask HN: How do you price a B2B API?",
+      "url": null,
+      "objectID": "9000006",
+      "points": 40,
+      "created_at": "{{DAYS_AGO:2}}"
+    }
+  ]
+}
