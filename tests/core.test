@@ -1,0 +1,139 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { createRequire } from "node:module";
+import { readFileSync } from "node:fs";
+
+const require = createRequire(import.meta.url);
+const V = require("../site/core.js");
+const cfg = JSON.parse(readFileSync(new URL("../site/data/config.json", import.meta.url), "utf8"));
+
+test("keyOf ignore accents, casse et ponctuation", () => {
+  assert.equal(V.keyOf("Café Océan, SAS"), "cafeoceansas");
+  assert.equal(V.keyOf("   "), "");
+});
+
+test("safeUrl n'accepte que http et https", () => {
+  assert.equal(V.safeUrl("https://exemple.org/a"), "https://exemple.org/a");
+  assert.equal(V.safeUrl("javascript:alert(1)"), "");
+  assert.equal(V.safeUrl("data:text/html,<script>"), "");
+  assert.equal(V.safeUrl("pas une adresse"), "");
+});
+
+test("esc neutralise le HTML", () => {
+  assert.equal(V.esc('<img src=x onerror="a">'), "&lt;img src=x onerror=&quot;a&quot;&gt;");
+});
+
+test("montants : devise, compactage et équivalent FCFA", () => {
+  assert.equal(V.fmtAmount(null, "USD"), "Non communiqué");
+  assert.equal(V.fmtAmount(4500000, "USD"), "4,5 M $");
+  assert.equal(V.fmtAmount(300000000, "XOF"), "300 M FCFA");
+  const rates = { USD: 1, EUR: 1.1, XOF: 0.001677 };
+  assert.equal(V.fmtFcfa(2000000, "EUR", rates), "≈ 1,3 Md FCFA");
+  assert.equal(V.fmtFcfa(2000000, "XOF", rates), "");
+  assert.equal(V.fmtFcfa(2000000, "JPY", rates), "");
+});
+
+test("fmtAge", () => {
+  const now = new Date("2026-11-10T12:00:00Z");
+  assert.equal(V.fmtAge("2026-11-10T01:00:00Z", now), "Aujourd'hui");
+  assert.equal(V.fmtAge("2026-11-07T00:00:00Z", now), "Il y a 3 jours");
+  assert.equal(V.fmtAge(null, now), "Date inconnue");
+  assert.equal(V.fmtNum(21.6), "21,6");
+});
+
+const list = [
+  { id: 1, name: "Alpha Pay", sector: "Fintech", description: "", score: { total: 70 }, largest_round_usd: 5e6, last_seen: "2026-10-01T00:00:00Z" },
+  { id: 2, name: "Beta Santé", sector: "Santé", description: "téléconsultation", score: { total: 40 }, largest_round_usd: null, last_seen: "2026-10-20T00:00:00Z" },
+  { id: 3, name: "Gamma", sector: null, description: "", score: { total: 55 }, largest_round_usd: 1e6, last_seen: "2026-09-01T00:00:00Z" },
+];
+
+test("filtres et tris", () => {
+  assert.deepEqual(V.filterStartups(list, {}).map((s) => s.id), [1, 3, 2]);
+  assert.deepEqual(V.filterStartups(list, { q: "teleconsultation" }).map((s) => s.id), [2]);
+  assert.deepEqual(V.filterStartups(list, { sector: "Autre" }).map((s) => s.id), [3]);
+  assert.deepEqual(V.filterStartups(list, { minScore: 50 }).map((s) => s.id), [1, 3]);
+  assert.deepEqual(V.filterStartups(list, { withAmount: true, sort: "amount" }).map((s) => s.id), [1, 3]);
+  assert.deepEqual(V.filterStartups(list, { sort: "recent" }).map((s) => s.id), [2, 1, 3]);
+  assert.deepEqual(V.sectorsOf(list), ["Autre", "Fintech", "Santé"]);
+});
+
+test("normalizeWorkspace rejette le contenu invalide", () => {
+  const hostile = {
+    tracked: {
+      acme: { name: "Acme", website: "javascript:alert(1)", stage: "Inventée", priority: "???", note: "x".repeat(9000), scores: { market: 9, team: 3, inconnu: 4 } },
+      "BAD KEY!": { name: "Mauvaise clé" },
+      "__proto__": { name: "x" },
+    },
+    dismissedDuplicates: ["a|b", "pas valide", 12],
+  };
+  const ws = V.normalizeWorkspace(hostile, cfg);
+  assert.deepEqual(Object.keys(ws.tracked), ["acme"]);
+  const t = ws.tracked.acme;
+  assert.equal(t.website, "");
+  assert.equal(t.stage, cfg.pipeline_stages[0]);
+  assert.equal(t.priority, cfg.priorities[1]);
+  assert.equal(t.note.length, 4000);
+  assert.deepEqual(t.scores, { team: 3 });
+  assert.deepEqual(ws.dismissedDuplicates, ["a|b"]);
+  assert.deepEqual(V.normalizeWorkspace("n'importe quoi", cfg), V.emptyWorkspace());
+  assert.deepEqual(V.normalizeWorkspace([1, 2], cfg), V.emptyWorkspace());
+});
+
+test("loadWorkspace / saveWorkspace résistent à un stockage défaillant", () => {
+  const broken = { getItem() { throw new Error("bloqué"); }, setItem() { throw new Error("plein"); } };
+  assert.deepEqual(V.loadWorkspace(broken, cfg), V.emptyWorkspace());
+  assert.equal(V.saveWorkspace(broken, V.emptyWorkspace()), false);
+  const mem = new Map();
+  const ok = { getItem: (k) => mem.get(k) ?? null, setItem: (k, v) => mem.set(k, v) };
+  const ws = V.emptyWorkspace();
+  V.trackStartup(ws, { name: "Acme Pay", website: "https://acme.example", origin: "manual" }, cfg, new Date("2026-11-01T00:00:00Z"));
+  assert.equal(V.saveWorkspace(ok, ws), true);
+  assert.equal(V.loadWorkspace(ok, cfg).tracked.acmepay.added, "2026-11-01");
+  assert.equal(V.loadWorkspace({ getItem: () => "{pas du json" }, cfg).tracked.acmepay, undefined);
+});
+
+test("un espace personnel enregistré sous l'ancien nom (VC Radar) est repris", () => {
+  const ws = V.emptyWorkspace();
+  V.trackStartup(ws, { name: "Acme Pay", website: "https://acme.example", origin: "manual" }, cfg, new Date("2026-11-01T00:00:00Z"));
+  const mem = new Map([["vcradar.workspace.v1", JSON.stringify(ws)]]);
+  const store = { getItem: (k) => mem.get(k) ?? null, setItem: (k, v) => mem.set(k, v) };
+  assert.equal(V.loadWorkspace(store, cfg).tracked.acmepay.added, "2026-11-01");
+  // Dès qu'une sauvegarde existe sous le nouveau nom, elle a priorité sur l'ancienne.
+  const newer = V.emptyWorkspace();
+  V.trackStartup(newer, { name: "Autre Startup", website: "", origin: "manual" }, cfg, new Date("2026-12-01T00:00:00Z"));
+  assert.equal(V.saveWorkspace(store, newer), true);
+  const loaded = V.loadWorkspace(store, cfg);
+  assert.ok(loaded.tracked.autrestartup);
+  assert.equal(loaded.tracked.acmepay, undefined);
+});
+
+test("trackStartup ne crée pas de doublon", () => {
+  const ws = V.emptyWorkspace();
+  V.trackStartup(ws, { name: "Acme" }, cfg);
+  V.trackStartup(ws, { name: "ACME!" }, cfg);
+  assert.equal(Object.keys(ws.tracked).length, 1);
+  assert.equal(V.trackStartup(ws, { name: "!!!" }, cfg), "");
+});
+
+test("scorecard : note pondérée et couverture", () => {
+  assert.deepEqual(V.scorecardResult({}, cfg), { score: null, coverage: 0, complete: false });
+  const all = { market: 5, traction: 5, team: 5, moat: 5, financials: 5 };
+  assert.equal(V.scorecardResult(all, cfg).score, 100);
+  const partial = V.scorecardResult({ market: 4 }, cfg); // 25 % du poids
+  assert.equal(partial.score, 80);
+  assert.equal(partial.complete, false);
+  const enough = V.scorecardResult({ market: 5, traction: 5, team: 5 }, cfg); // 70 % du poids
+  assert.equal(enough.complete, true);
+});
+
+test("CSV : formules neutralisées et séparateurs protégés", () => {
+  assert.equal(V.csvCell("=HYPERLINK(\"x\")").startsWith("\"'="), true);
+  assert.equal(V.csvCell("+33 1 02"), "'+33 1 02");
+  assert.equal(V.csvCell("a;b"), '"a;b"');
+  assert.equal(V.csvCell("ligne\nsuivante"), "ligne suivante");
+  const ws = V.emptyWorkspace();
+  V.trackStartup(ws, { name: "=cmd|' /C calc'!A0" }, cfg);
+  const csv = V.workspaceCsv(ws, cfg);
+  assert.equal(csv.split("\r\n").length, 2);
+  assert.ok(!/^=/m.test(csv));
+});
