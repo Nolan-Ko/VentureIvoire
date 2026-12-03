@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="description" content="Repérez des startups et des levées de fonds dans des sources publiques, comparez les preuves, notez et suivez vos dossiers.">
+<title>VentureIvoire</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&display=swap">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<a class="skip-link" href="#app">Aller au contenu</a>
+<div class="shell">
+  <header class="side">
+    <div class="brandrow">
+      <a class="brand" href="#tableau" aria-label="VentureIvoire, tableau de bord">
+        <svg class="brand-mark" viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="16" cy="16" r="8" fill="none" stroke="currentColor" stroke-width="2" opacity=".55"/><path d="M16 16 L27 9" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><circle cx="24" cy="11" r="3" fill="var(--signal)"/></svg>
+        <span>VentureIvoire</span>
+      </a>
+      <button class="nav-toggle" id="nav-toggle" type="button" aria-controls="nav" aria-expanded="false">Menu</button>
+    </div>
+    <p class="modebadge" id="modebadge">Chargement des données…</p>
+    <nav id="nav" aria-label="Sections">
+      <div class="nav-group" role="group" aria-labelledby="g1"><h2 class="nav-title" id="g1">Veille</h2>
+        <a href="#tableau" data-nav="tableau">Tableau de bord</a>
+        <a href="#decouvrir" data-nav="decouvrir">Découvrir</a>
+        <a href="#doublons" data-nav="doublons">Doublons probables</a>
+      </div>
+      <div class="nav-group" role="group" aria-labelledby="g2"><h2 class="nav-title" id="g2">Mon espace</h2>
+        <a href="#suivi" data-nav="suivi">Mes startups <span class="count" id="count-suivi"></span></a>
+        <a href="#scorecard" data-nav="scorecard">Scorecard</a>
+        <a href="#pipeline" data-nav="pipeline">Pipeline</a>
+      </div>
+      <div class="nav-group" role="group" aria-labelledby="g3"><h2 class="nav-title" id="g3">Projet</h2>
+        <a href="#statut" data-nav="statut">Statut des données</a>
+        <a href="#apropos" data-nav="apropos">À propos</a>
+      </div>
+    </nav>
+  </header>
+  <main id="app" tabindex="-1" aria-live="polite"><p class="loading">Chargement…</p></main>
+</div>
+<noscript><p class="noscript">Ce site a besoin de JavaScript pour afficher les données.</p></noscript>
+<script src="core.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,55 @@
+{
+  "_comment": "Réglages de l'espace personnel du site : critères du scorecard et étapes du pipeline. Modifiez librement.",
+  "pipeline_stages": [
+    "Repérée",
+    "À contacter",
+    "Échanges en cours",
+    "Due diligence",
+    "Comité",
+    "Investie",
+    "Écartée",
+    "En veille"
+  ],
+  "priorities": ["Haute", "Moyenne", "Basse"],
+  "scorecard": {
+    "min_coverage": 0.6,
+    "scale": ["1 : faible", "2", "3 : correct", "4", "5 : excellent"],
+    "criteria": [
+      {
+        "key": "market",
+        "label": "Marché",
+        "weight": 25,
+        "hint": "Acheteur clair, marché assez grand, demande déjà prouvée.",
+        "proof": "Études de marché, entretiens clients, sorties comparables."
+      },
+      {
+        "key": "traction",
+        "label": "Traction",
+        "weight": 25,
+        "hint": "Produit en service, clients qui paient et qui restent.",
+        "proof": "Chiffre d'affaires vérifié, contrats signés, taux de rétention."
+      },
+      {
+        "key": "team",
+        "label": "Équipe fondatrice",
+        "weight": 20,
+        "hint": "Rôles clés couverts, expérience du secteur, anciens succès.",
+        "proof": "Parcours des fondateurs, références, entreprises précédentes."
+      },
+      {
+        "key": "moat",
+        "label": "Avantage concurrentiel",
+        "weight": 15,
+        "hint": "Difficile à copier : données, brevets, réseau, licences.",
+        "proof": "Brevets, accords exclusifs, licences, effets de réseau mesurés."
+      },
+      {
+        "key": "financials",
+        "label": "Santé financière",
+        "weight": 15,
+        "hint": "Trésorerie suffisante, dettes maîtrisées, conditions cohérentes avec la traction.",
+        "proof": "Bilan, trésorerie, consommation mensuelle, table de capitalisation."
+      }
+    ]
+  }
+}
